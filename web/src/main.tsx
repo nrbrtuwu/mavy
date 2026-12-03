@@ -24,6 +24,9 @@ prefetchFavorites()
 const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }
 orientation?.lock?.("portrait").catch(() => {})
 
+// iOS Safari applies :active (the pressed state) on touch only when a touch listener exists.
+document.addEventListener("touchstart", () => {}, { passive: true })
+
 // Light / dark mode follows the device setting (shadcn uses the .dark class).
 const dark = window.matchMedia("(prefers-color-scheme: dark)")
 const applyTheme = () => document.documentElement.classList.toggle("dark", dark.matches)

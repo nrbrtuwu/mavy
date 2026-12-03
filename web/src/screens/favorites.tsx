@@ -45,7 +45,7 @@ export function FavoritesScreen() {
             const Icon = f.type === "station" ? MapPin : RouteIcon
             return (
               <li key={favId(f)} className="flex items-center gap-1 pr-2">
-                <a href={favHref(f)} className="flex min-h-12 flex-1 items-center gap-3 px-4 py-3 hover:bg-muted/50">
+                <a href={favHref(f)} className="flex min-h-12 flex-1 items-center gap-3 px-4 py-3 hover:bg-muted/50 active:bg-muted">
                   <Icon className="size-4 text-muted-foreground" aria-hidden />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="font-medium">

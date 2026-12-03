@@ -21,7 +21,7 @@ export function SettingsScreen() {
             <Label
               key={page.value}
               htmlFor={`start-${page.value}`}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50"
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50 active:bg-muted"
             >
               <RadioGroupItem id={`start-${page.value}`} value={page.value} />
               <span className="flex-1 font-medium">{page.label}</span>

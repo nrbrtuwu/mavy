@@ -186,3 +186,53 @@ html.full-screen body {
     padding-top: calc(env(safe-area-inset-top) + 11px);
   }
 }
+
+/*
+ * Native feel on phones (experimental).
+ * - No grey tap flash: every tappable has its own pressed state (:active, below and in rows).
+ * - touch-action: manipulation drops double-tap-to-zoom, so taps fire without waiting for one.
+ * - No long-press callout or text selection on controls; text in content stays selectable.
+ * - The page itself never bounces (only the screen's box scrolls, see AppShell).
+ */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+a,
+button,
+[role="button"],
+[role="switch"],
+[role="radio"],
+label {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/*
+ * Pressed state: instant on touch-down (no transition into it), eased on release, like iOS.
+ * Rows and buttons darken / shrink the moment the finger lands, not after the tap.
+ */
+a:active,
+button:active,
+[role="switch"]:active,
+[role="radio"]:active,
+label:active {
+  transition-duration: 0s !important;
+}
+[data-slot="button"]:active:not(:disabled):not([aria-haspopup]) {
+  transform: scale(0.96);
+}
+[data-slot="button"] {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"]:active:not(:disabled) {
+    transform: none;
+  }
+}
