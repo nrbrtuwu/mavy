@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react"
 import { ArrowLeft, Route as RouteIcon, Search, Settings, Star } from "lucide-react"
 import { AppLogo } from "@/components/app-logo"
 import { cn } from "cn"
@@ -34,9 +34,9 @@ export function AppShell({
 
   // Edge swipe in the iPhone home-screen app: the same as the Back button (router.ts,
   // backAction), and only where there is one; on the navbar pages it does nothing.
-  useEdgeSwipeBack(() => {
-    if (backHref !== null) navigateBack()
-  })
+  // The screen's box follows the finger and springs out or back (see the hook).
+  const mainRef = useRef<HTMLElement>(null)
+  useEdgeSwipeBack(mainRef, backHref !== null, navigateBack)
 
   // Full screen: the page behind the box is the box's grey too (index.css, html.full-screen).
   useEffect(() => {
@@ -117,6 +117,7 @@ export function AppShell({
         Full screen (setting): it fills all the space under the navbar, edge to edge.
       */}
       <main
+        ref={mainRef}
         className={cn(
           "mx-auto flex min-h-0 w-full flex-1 flex-col",
           fullScreen
