@@ -4,7 +4,8 @@
 
 const procs = [
   Bun.spawn(['bun', '--watch', 'src/server.ts'], { stdout: 'inherit', stderr: 'inherit' }),
-  Bun.spawn(['bun', 'run', 'dev'], { cwd: 'web', stdout: 'inherit', stderr: 'inherit' }),
+  // Extra arguments go to Vite, e.g. `bun run dev --host` to open the UI to phones on the network.
+  Bun.spawn(['bun', 'run', 'dev', ...process.argv.slice(2)], { cwd: 'web', stdout: 'inherit', stderr: 'inherit' }),
 ];
 
 const stop = () => {
