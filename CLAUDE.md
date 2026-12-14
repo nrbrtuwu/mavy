@@ -35,6 +35,7 @@ Users: the owner and a few close friends. Not a public product.
    - The owner downloads the zip and places it in `data/gtfs/`. Never commit the GTFS files.
    - `bun run import-gtfs` loads stops, routes, trips, stop_times, calendar, calendar_dates into SQLite.
    - Verify the current download location and terms before relying on it.
+   - MÁV changes the timetable every December (and sometimes mid-year); an old feed then lacks most trains, and their live delays with them (live data only decorates trains in our timetable). `src/gtfs/coverage.ts` compares today's trips with the busiest day within 4 weeks (or the feed dates) and reports it in `/api/health` (`gtfs.coverage`); every screen then shows an "Elavult menetrend" warning (`web/src/lib/timetable-status.ts`).
 2. Live delays: vonatinfo.mav.hu, MÁV's public train map (`src/live/vonatinfo.ts`, on by default, `MAVY_LIVE=off` disables it). Unofficial and undocumented: it can change without notice. Only its per-train (`TRAIN`) and per-station (`STATION`) requests are used, never the whole-country `TRAINS` list. Details in `docs/live-api/FINDINGS.md`. MÁV's official GTFS-Realtime feed (nap.mavcsoport.hu) would replace it once access is granted.
    - mavplusz.hu is not usable: its API needs a JWT obtained via Google reCAPTCHA. Do not work around that.
    - All live code lives behind the `LiveSource` interface in `src/live/types.ts` (one client file in `src/live/`). The rest of the app talks only to that interface.

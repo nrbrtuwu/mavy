@@ -190,6 +190,29 @@ export class Timetable {
     return entry;
   }
 
+  private tripsByService: Map<string, number> | null = null;
+
+  /** How many trips run on a service date (not cached per date: used across many days). */
+  tripsOnDate(date: string): number {
+    if (!this.tripsByService) {
+      const rows = this.q<{ service_id: string; n: number }>(
+        'SELECT service_id, count(*) AS n FROM trips GROUP BY service_id',
+      ).all({});
+      this.tripsByService = new Map(rows.map((r) => [r.service_id, r.n]));
+    }
+    const day = DAY_COLUMNS[weekdayIndex(date)];
+    const ids = this.q<{ service_id: string }>(
+      `SELECT service_id FROM calendar WHERE $date BETWEEN start_date AND end_date AND ${day} = 1
+       UNION
+       SELECT service_id FROM calendar_dates WHERE date = $date AND exception_type = 1
+       EXCEPT
+       SELECT service_id FROM calendar_dates WHERE date = $date AND exception_type = 2`,
+    ).all({ $date: date });
+    let n = 0;
+    for (const r of ids) n += this.tripsByService.get(r.service_id) ?? 0;
+    return n;
+  }
+
   /** Top-level stations whose name contains the query (accent and case insensitive). */
   searchStations(query: string, limit = 20): Station[] {
     const q = normalizeName(query);

@@ -1,15 +1,17 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react"
-import { ArrowLeft, Route as RouteIcon, Search, Settings, Star } from "lucide-react"
+import { ArrowLeft, CalendarX, Route as RouteIcon, Search, Settings, Star } from "lucide-react"
 import { AppLogo } from "@/components/app-logo"
 import { cn } from "cn"
 
 import { AnimatedBackground } from "@/components/background"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useEdgeSwipeBack } from "@/hooks/use-edge-swipe-back"
 import { href, navigateBack } from "@/lib/router"
 import { useSettings } from "@/lib/settings"
+import { timetableWarning, useTimetableStatus } from "@/lib/timetable-status"
 
 export type Section ="favorites" | "station" | "route" | "settings" | null
 
@@ -163,6 +165,7 @@ export function Screen({
   children?: ReactNode
 }) {
   const backHref = useContext(BackContext)
+  const warning = timetableWarning(useTimetableStatus())
   return (
     // Content height, shrinking to the free space when longer (then the body scrolls inside).
     <Card className="min-h-0 gap-0 py-0">
@@ -187,6 +190,14 @@ export function Screen({
           )}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {/* Outdated timetable on the server: most trains (and their live delays) are missing. */}
+        {warning && (
+          <Alert>
+            <CalendarX aria-hidden />
+            <AlertTitle>{warning.title}</AlertTitle>
+            <AlertDescription>{warning.text}</AlertDescription>
+          </Alert>
+        )}
       </div>
       {children && (
         <div data-screen-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

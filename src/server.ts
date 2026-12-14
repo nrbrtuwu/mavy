@@ -12,7 +12,8 @@ import type { LiveSource } from './live/types.ts';
 import { VonatinfoSource } from './live/vonatinfo.ts';
 import { planJourneys } from './gtfs/planner.ts';
 import { directIsBetter, isLiveRelevant, liveTrainNumber, mergeConnections, mergeJourney, mergeDepartures, mergeTrip, safeLive } from './merge.ts';
-import { parseServiceDate, parseUserTime } from './time.ts';
+import { localDate, parseServiceDate, parseUserTime } from './time.ts';
+import { timetableCoverage, type Coverage } from './gtfs/coverage.ts';
 
 /** Planned departures this far back are fetched too, so delayed trains still show. */
 const LOOKBACK_SEC = 3600;
@@ -126,18 +127,39 @@ export function buildServer(opts: ServerOptions = {}): FastifyInstance {
   const noTimetable = (reply: FastifyReply) =>
     reply.code(503).send({ error: 'no_timetable', message: 'No timetable imported yet. Run: bun run import-gtfs' });
 
+  // Whether the timetable still covers today (an old feed after MÁV's timetable change lacks
+  // most trains). ~57 small queries: worked out once per day and per import.
+  let coverageCache: { key: string; value: Coverage } | null = null;
+  const coverage = (tt: Timetable, meta: Record<string, string>): Coverage => {
+    const today = localDate(now());
+    const key = `${meta.imported_at ?? ''}:${today}`;
+    if (coverageCache?.key !== key) {
+      const value = timetableCoverage(
+        (d) => tt.tripsOnDate(d),
+        today,
+        meta.feed_start_date ?? null,
+        meta.feed_end_date ?? null,
+      );
+      coverageCache = { key, value };
+    }
+    return coverageCache.value;
+  };
+
   app.get('/api/health', async () => {
-    const meta = getTimetable()?.meta();
+    const tt = getTimetable();
+    const meta = tt?.meta();
     return {
       ok: true,
-      gtfs: meta
-        ? {
-            importedAt: meta.imported_at ?? null,
-            feedStartDate: meta.feed_start_date ?? null,
-            feedEndDate: meta.feed_end_date ?? null,
-            feedVersion: meta.feed_version ?? null,
-          }
-        : null,
+      gtfs:
+        tt && meta
+          ? {
+              importedAt: meta.imported_at ?? null,
+              feedStartDate: meta.feed_start_date ?? null,
+              feedEndDate: meta.feed_end_date ?? null,
+              feedVersion: meta.feed_version ?? null,
+              coverage: coverage(tt, meta),
+            }
+          : null,
       live: live ? live.status() : 'not configured',
     };
   });
